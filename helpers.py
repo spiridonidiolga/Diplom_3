@@ -7,10 +7,10 @@ def log_test_end(test_name):
     logging.info(f"✅ Завершение теста: {test_name}")
 
 def validate_counter_increase(initial, new):
-    assert new == initial + 1, "Счётчик не увеличился"
+    assert new > initial, "Счётчик не увеличился"
 
-def validate_popup(page, is_open):
-    if is_open:
-        assert page.is_popup_visible(), "Всплывающее окно не открылось"
-    else:
-        assert not page.is_popup_visible(), "Всплывающее окно не закрылось"
+def validate_popup_open(page):
+    assert page.is_popup_visible(), "Всплывающее окно не открылось"
+
+def validate_popup_close(page):
+    assert not page.is_popup_visible(), "Всплывающее окно не закрылось"

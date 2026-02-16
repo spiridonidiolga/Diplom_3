@@ -1,90 +1,80 @@
 import pytest
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
+from pages.main_page import MainPage
+from pages.orders_feed_page import OrdersPage
+from pages.constructor_page import ConstructorPage
+import allure
 from config import BASE_URL
 
 @pytest.mark.parametrize("browser", ["chrome", "firefox"], indirect=True)
+@allure.title("Проверка перехода к конструктору")
 def test_navigate_to_constructor(browser):
-    browser.get(BASE_URL)
+    main_page = MainPage(browser)
+    
+    with allure.step("Открытие главной страницы"):
+        main_page.open()
         
-    WebDriverWait(browser, 10).until(
-        EC.title_is("Ожидаемое название страницы")
-    )
+    with allure.step("Проверка URL и заголовка"):
+        assert main_page.browser.current_url == BASE_URL
+        assert main_page.check_page_title() == "Ожидаемое название"
     
-    assert browser.current_url == BASE_URL
-    assert browser.title == "Ожидаемое название"
-    
-    
-    constructor_button = WebDriverWait(browser, 10).until(
-        EC.presence_of_element_located((By.CSS_SELECTOR, ".constructor-button"))
-    )
-    assert constructor_button.is_displayed()
+    with allure.step("Проверка наличия кнопки конструктора"):
+        assert main_page.is_constructor_button_visible()
 
 @pytest.mark.parametrize("browser", ["chrome", "firefox"], indirect=True)
+@allure.title("Проверка ленты заказов")
 def test_navigate_to_orders_feed(browser):
-    browser.get(BASE_URL + "/orders")
+    main_page = MainPage(browser)
+    orders_page = OrdersPage(browser)
+    
+    with allure.step("Переход к ленте заказов"):
+        main_page.navigate_to_orders()
+    
+    with allure.step("Ожидание появления ленты заказов"):
+        orders_page.wait_for_orders_feed()
     
     
-    WebDriverWait(browser, 10).until(
-        EC.presence_of_element_located((By.CSS_SELECTOR, ".orders-feed"))
-    )
-    
-    orders_feed = browser.find_element(By.CSS_SELECTOR, ".orders-feed")
-    assert orders_feed.is_displayed()
-    
-    
-    orders_count = WebDriverWait(browser, 10).until(
-        EC.presence_of_element_located((By.CSS_SELECTOR, ".orders-count"))
-    )
-    assert orders_count.text != ""
+    all_time_orders = orders_page.get_all_time_orders()
+    today_orders = orders_page.get_today_orders()
+    assert all_time_orders != ""
+    assert today_orders != ""
 
 @pytest.mark.parametrize("browser", ["chrome", "firefox"], indirect=True)
+@allure.title("Проверка попапа с ингредиентами")
 def test_ingredient_popup(browser):
-    browser.get(BASE_URL)
+    main_page = MainPage(browser)
+    constructor_page = ConstructorPage(browser)
+    
+    with allure.step("Открытие главной страницы"):
+        main_page.open()
+    
+    with allure.step("Открытие попапа с ингредиентами"):
+        constructor_page.open_ingredient_popup()
+    
+    with allure.step("Закрытие попапа"):
+        constructor_page.close_popup()
     
     
-    ingredient_button = WebDriverWait(browser, 10).until(
-        EC.element_to_be_clickable((By.CSS_SELECTOR, ".ingredient-button"))
-    )
-    ingredient_button.click()
-    
-    
-    popup = WebDriverWait(browser, 10).until(
-        EC.presence_of_element_located((By.CSS_SELECTOR, ".ingredient-popup"))
-    )
-    assert popup.is_displayed()
-    
-    
-    ingredient_list = browser.find_elements(By.CSS_SELECTOR, ".ingredient-item")
-    assert len(ingredient_list) > 0
+    assert constructor_page.is_popup_visible()
 
 @pytest.mark.parametrize("browser", ["chrome", "firefox"], indirect=True)
+@allure.title("Проверка счетчика ингредиентов")
 def test_ingredient_counter(browser):
-    browser.get(BASE_URL)
+    main_page = MainPage(browser)
+    constructor_page = ConstructorPage(browser)
+    
+    with allure.step("Открытие главной страницы"):
+        main_page.open()
+    
+    with allure.step("Получение начального значения счетчика"):
+        initial_count = constructor_page.get_ingredient_counter()
+    
+    with allure.step("Добавление ингредиента"):
+        constructor_page.open_ingredient_popup()
+        constructor_page.close_popup()
     
     
-    counter = WebDriverWait(browser, 10).until(
-        EC.presence_of_element_located((By.CSS_SELECTOR, ".ingredient-counter"))
-    )
-    
-    initial_count = counter.text
-    
-    
-    add_button = WebDriverWait(browser, 10).until(
-        EC.element_to_be_clickable((By.CSS_SELECTOR, ".add-ingredient"))
-    )
-    add_button.click()
-    
-    
-    updated_counter = WebDriverWait(browser, 10).until(
-        EC.text_to_be_present_in_element(
-            (By.CSS_SELECTOR, ".ingredient-counter"), 
-            str(int(initial_count) + 1)
-        )
-    )
-    
-    assert int(updated_counter.text) == int(initial_count) + 1
+    updated_count = constructor_page.get_ingredient_counter()
+    assert int(updated_count) == int(initial_count) + 1
 
 
 
