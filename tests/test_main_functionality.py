@@ -47,14 +47,19 @@ def test_ingredient_popup(browser):
     with allure.step("Открытие главной страницы"):
         main_page.open()
     
+    with allure.step("Проверка, что попап изначально не виден"):
+        assert not constructor_page.is_popup_visible(), "Поп-ап должен быть закрыт при открытии страницы"
+    
     with allure.step("Открытие попапа с ингредиентами"):
         constructor_page.open_ingredient_popup()
+               
+        assert constructor_page.is_popup_visible(), "Поп-ап не открылся после вызова метода открытия"
     
-    with allure.step("Закрытие попапа"):
+    with allure.step("Закрытие попапа и проверка его невидимости"):
         constructor_page.close_popup()
-    
-    
-    assert constructor_page.is_popup_visible()
+                
+        assert not constructor_page.is_popup_visible(), "Поп-ап остался видимым после закрытия"
+
 
 @pytest.mark.parametrize("browser", ["chrome", "firefox"], indirect=True)
 @allure.title("Проверка счетчика ингредиентов")
@@ -65,17 +70,16 @@ def test_ingredient_counter(browser):
     with allure.step("Открытие главной страницы"):
         main_page.open()
     
-    with allure.step("Получение начального значения счетчика"):
+    with allure.step("Проверка начального значения счетчика"):
         initial_count = constructor_page.get_ingredient_counter()
     
-    with allure.step("Добавление ингредиента"):
+    with allure.step("Добавление ингредиента в бургер"):
         constructor_page.open_ingredient_popup()
+        constructor_page.select_ingredient()  
         constructor_page.close_popup()
     
-    
-    updated_count = constructor_page.get_ingredient_counter()
-    assert int(updated_count) == int(initial_count) + 1
-
-
-
+    with allure.step("Проверка обновления счетчика после добавления"):
+        updated_count = constructor_page.get_ingredient_counter()
+        assert int(updated_count) == int(initial_count) + 1, \
+            f"Счетчик не обновился. Ожидалось: {int(initial_count) + 1}, получено: {updated_count}"
 
