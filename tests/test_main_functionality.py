@@ -39,8 +39,8 @@ def test_navigate_to_orders_feed(browser):
     assert today_orders != ""
 
 @pytest.mark.parametrize("browser", ["chrome", "firefox"], indirect=True)
-@allure.title("Проверка попапа с ингредиентами")
-def test_ingredient_popup(browser):
+@allure.title("Проверка начального состояния попапа")
+def test_popup_initial_state(browser):
     main_page = MainPage(browser)
     constructor_page = ConstructorPage(browser)
     
@@ -49,15 +49,38 @@ def test_ingredient_popup(browser):
     
     with allure.step("Проверка, что попап изначально не виден"):
         assert not constructor_page.is_popup_visible(), "Поп-ап должен быть закрыт при открытии страницы"
+
+@pytest.mark.parametrize("browser", ["chrome", "firefox"], indirect=True)
+@allure.title("Проверка открытия попапа с ингредиентами")
+def test_popup_open(browser):
+    main_page = MainPage(browser)
+    constructor_page = ConstructorPage(browser)
     
-    with allure.step("Открытие попапа с ингредиентами"):
+    with allure.step("Открытие главной страницы"):
+        main_page.open()
+    
+    with allure.step("Открытие попапа"):
         constructor_page.open_ingredient_popup()
-               
-        assert constructor_page.is_popup_visible(), "Поп-ап не открылся после вызова метода открытия"
     
-    with allure.step("Закрытие попапа и проверка его невидимости"):
+    with allure.step("Проверка видимости попапа"):
+        assert constructor_page.is_popup_visible(), "Поп-ап не открылся после вызова метода открытия"
+
+@pytest.mark.parametrize("browser", ["chrome", "firefox"], indirect=True)
+@allure.title("Проверка закрытия попапа")
+def test_popup_close(browser):
+    main_page = MainPage(browser)
+    constructor_page = ConstructorPage(browser)
+    
+    with allure.step("Открытие главной страницы"):
+        main_page.open()
+    
+    with allure.step("Предварительное открытие попапа"):
+        constructor_page.open_ingredient_popup()
+    
+    with allure.step("Закрытие попапа"):
         constructor_page.close_popup()
-                
+    
+    with allure.step("Проверка невидимости попапа"):
         assert not constructor_page.is_popup_visible(), "Поп-ап остался видимым после закрытия"
 
 
